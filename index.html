@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PhysicsFlow — Acceleration Explorer</title>
+<style>
+:root{
+  --navy:#071b4d;
+  --blue:#1473e6;
+  --sky:#eaf5ff;
+  --teal:#0f7b83;
+  --orange:#ff7a1a;
+  --purple:#6b35b8;
+  --green:#17a34a;
+  --red:#e53935;
+  --yellow:#fff5cc;
+  --paper:#ffffff;
+  --grid:#dbe9ff;
+  --ink:#101827;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Trebuchet MS",Arial,sans-serif;
+  color:var(--ink);
+  background:
+    linear-gradient(rgba(255,255,255,.93),rgba(255,255,255,.93)),
+    repeating-linear-gradient(0deg,transparent 0 23px,var(--grid) 24px),
+    repeating-linear-gradient(90deg,transparent 0 23px,var(--grid) 24px);
+  min-height:100vh;
+}
+header{
+  background:linear-gradient(135deg,var(--navy),#0e4eb3);
+  color:white;padding:16px 20px 14px;
+  border-bottom:8px solid #08245e;
+  position:sticky;top:0;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{
+  width:68px;height:68px;border-radius:18px;background:white;color:var(--navy);
+  display:grid;place-items:center;font-size:28px;font-weight:900;
+  border:4px solid #36a3ff;box-shadow:0 6px 0 rgba(0,0,0,.18);flex-shrink:0;
+}
+h1{font-size:clamp(24px,4vw,52px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:1px}
+.subtitle{font-size:clamp(13px,1.8vw,20px);margin:5px 0 0;opacity:.95}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{font-family:inherit}
+.btn{
+  border:0;border-radius:999px;background:white;color:var(--navy);
+  padding:9px 14px;font-weight:800;cursor:pointer;font-size:14px;
+  box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .1s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn.blue{background:var(--blue);color:white}
+.btn.orange{background:var(--orange);color:white}
+.btn.green{background:var(--green);color:white}
+.btn.red{background:var(--red);color:white}
+.btn.purple{background:var(--purple);color:white}
+nav{
+  display:flex;gap:6px;overflow-x:auto;padding:10px 14px;
+  background:#f0f6ff;border-bottom:2px dashed #b9d8ff;
+  scrollbar-width:thin;
+}
+nav::-webkit-scrollbar{height:3px}
+nav::-webkit-scrollbar-thumb{background:var(--blue)}
+nav button{
+  flex:0 0 auto;border:2px solid var(--blue);background:white;color:var(--navy);
+  border-radius:16px;padding:8px 12px;font-weight:900;cursor:pointer;font-size:13px;
+  transition:all .15s;white-space:nowrap;
+}
+nav button.active{background:var(--blue);color:white}
+main{max-width:1200px;margin:0 auto;padding:18px}
+.tab{display:none}
+.tab.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.card{
+  background:rgba(255,255,255,.97);
+  border:3px solid var(--blue);border-radius:24px;
+  padding:18px;margin:14px 0;
+  box-shadow:0 6px 0 rgba(6,42,115,.12);
+}
+.card h2{margin:0 0 10px;font-size:clamp(22px,2.8vw,38px);color:var(--navy);text-transform:uppercase}
+.card h3{margin:8px 0 6px;color:var(--blue);font-size:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:850px){
+  .grid.two,.grid.three,.grid.four{grid-template-columns:1fr}
+  .top-actions{margin-left:0}
+}
+.mini{border:2px dashed #8bbcff;border-radius:18px;background:#fff;padding:14px}
+.idea{background:#fff7d9;border-color:#f2b705}
+.mistake{background:#fff0f0;border-color:#ff7a7a}
+.success{background:#effff4;border-color:#70d889}
+.info-band{background:#eaf5ff;border:2px solid #b9d8ff;border-radius:14px;padding:12px 16px;margin:10px 0;font-size:15px;line-height:1.6}
+.equation{
+  font-size:clamp(22px,3.5vw,42px);font-weight:900;text-align:center;color:var(--navy);
+  padding:12px;border:3px solid var(--navy);border-radius:18px;background:#f5fbff;margin:8px 0;
+}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--blue);color:white;font-weight:900;margin:3px;font-size:13px}
+.tag.orange{background:var(--orange)} .tag.green{background:var(--green)} .tag.purple{background:var(--purple)} .tag.red{background:var(--red)} .tag.teal{background:var(--teal)} .tag.navy{background:var(--navy)}
+label{font-weight:700;display:block;margin:10px 0 4px;color:var(--navy)}
+input[type=number],input[type=text],select{
+  width:100%;padding:9px 12px;border:2px solid #9cc8ff;border-radius:12px;
+  background:white;font-size:15px;color:var(--ink);outline:none;transition:border-color .2s;
+}
+input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer;margin:4px 0}
+.output{
+  background:#f0f7ff;border:3px solid #b9d8ff;border-radius:18px;
+  padding:14px;font-weight:700;min-height:70px;font-size:15px;line-height:1.7;
+}
+canvas{
+  width:100%;height:240px;background:white;
+  border:3px solid #c9ddff;border-radius:18px;display:block;
+}
+.small-canvas{height:180px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pill{padding:7px 12px;border-radius:999px;background:#edf5ff;border:2px solid #b9d8ff;font-weight:900}
+.score-box{
+  font-size:20px;text-align:center;border:4px solid var(--green);
+  border-radius:24px;background:#effff4;padding:20px;margin-top:14px;
+}
+.score-big{font-size:3.2rem;font-weight:900;color:var(--green);margin:8px 0}
+
+/* STEPS PANEL */
+.steps-panel{
+  display:none;background:#fffde7;border:2px dashed #f2b705;
+  border-radius:18px;padding:16px;margin-top:12px;
+}
+.steps-panel.open{display:block;animation:fadeIn .2s ease}
+.steps-panel ol{margin:8px 0 0 16px;padding:0;line-height:2}
+.steps-panel li{font-size:15px}
+.steps-panel code{background:#fff3b0;padding:1px 6px;border-radius:6px;font-family:monospace;font-size:15px}
+
+/* CHALLENGE */
+.question{border:2px solid #cfe3ff;border-radius:16px;padding:14px;margin:10px 0;background:white}
+.question p{font-weight:900;margin:0 0 10px;font-size:16px;line-height:1.5}
+.answer-choice{
+  display:block;margin:6px 0;padding:10px 14px;
+  border:2px solid #e5eefc;border-radius:12px;cursor:pointer;
+  font-size:15px;font-weight:700;transition:all .15s;
+}
+.answer-choice:hover{background:#f0f8ff;border-color:var(--blue)}
+.answer-choice.correct-choice{background:#effff4;border-color:var(--green);color:var(--green)}
+.answer-choice.wrong-choice{background:#fff0f0;border-color:var(--red);color:var(--red)}
+.feedback{font-weight:900;margin-top:10px;font-size:15px;padding:10px 14px;border-radius:12px}
+.feedback.ok{background:#effff4;color:var(--green)}
+.feedback.bad{background:#fff0f0;color:var(--red)}
+.ch-score-row{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  background:#eaf5ff;border:2px solid #b9d8ff;border-radius:14px;
+  padding:10px 16px;margin-bottom:12px;font-weight:900;font-size:15px;
+}
+.progress-bar{flex:1;height:16px;background:#dbe9ff;border-radius:99px;min-width:80px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:99px;transition:width .4s}
+
+/* QUIZ */
+table{width:100%;border-collapse:collapse;background:white;border-radius:18px;overflow:hidden}
+th,td{border:2px solid #d7e7ff;padding:10px;text-align:left;font-size:14px}
+th{background:#eaf5ff;color:var(--navy);font-weight:900}
+.quiz-q{border:2px solid #cfe3ff;border-radius:16px;padding:12px;margin:10px 0;background:white}
+.quiz-q .q-text{font-weight:900;margin:0 0 8px;font-size:15px;line-height:1.5}
+.quiz-opt{
+  display:block;margin:5px 0;padding:9px 13px;width:100%;text-align:left;
+  border:2px solid #e5eefc;border-radius:12px;cursor:pointer;
+  font-size:14px;font-weight:700;transition:all .15s;background:white;color:var(--ink);
+}
+.quiz-opt:hover:not(:disabled){background:#f0f8ff;border-color:var(--blue)}
+.quiz-opt.correct{background:#effff4;border-color:var(--green);color:var(--green)}
+.quiz-opt.wrong{background:#fff0f0;border-color:var(--red);color:var(--red)}
+.q-feedback{font-size:13px;font-weight:700;margin-top:6px;padding:6px 10px;border-radius:8px}
+.q-feedback.ok{background:#effff4;color:var(--green)}
+.q-feedback.bad{background:#fff0f0;color:var(--red)}
+
+/* SAFETY */
+.safe-bar-wrap{height:32px;background:#f0f7ff;border:2px solid #c9ddff;border-radius:10px;overflow:hidden;margin:6px 0}
+.safe-bar{height:100%;border-radius:8px;transition:width .5s ease;display:flex;align-items:center;padding-left:10px;font-weight:900;font-size:13px;color:white}
+
+/* GOAL LIST */
+.goal-list{list-style:none;padding:0;margin:0}
+.goal-list li{
+  padding:10px 12px;border-bottom:2px dashed #d7e7ff;
+  font-size:15px;line-height:1.5;display:flex;gap:10px;align-items:flex-start;
+}
+.goal-list li:last-child{border-bottom:none}
+.goal-num{
+  min-width:28px;height:28px;background:var(--blue);color:white;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:13px;flex-shrink:0;margin-top:1px;
+}
+
+.footer-note{text-align:center;margin:20px;color:#5566aa;font-size:13px}
+.print-area{background:white;border:3px dashed #9cc8ff;border-radius:18px;padding:12px;margin-top:12px}
+@media print{
+  header,nav,.no-print{display:none!important}
+  body{background:white}
+  main{max-width:100%;padding:0}
+  .tab{display:block!important;page-break-after:always}
+  .card{box-shadow:none;border-color:#333}
+  .steps-panel{display:block!important}
+}
+
+/* PASSWORD SCREEN — shown first, hides entire app */
+#pw-screen{
+  min-height:100vh;
+  background:linear-gradient(135deg,var(--navy) 0%,#0e4eb3 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+#app-wrapper{ display:none; }
+
+.pw-box{
+  background:white;border-radius:28px;padding:40px 32px;
+  max-width:400px;width:100%;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.pw-logo{
+  width:76px;height:76px;border-radius:20px;background:var(--navy);
+  color:white;display:grid;place-items:center;
+  font-size:30px;font-weight:900;margin:0 auto 18px;
+  border:4px solid #36a3ff;
+}
+.pw-title{font-size:22px;font-weight:900;color:var(--navy);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+.pw-sub{font-size:14px;color:#556;margin-bottom:24px;line-height:1.5}
+.pw-input{
+  width:100%;padding:13px 16px;font-size:20px;font-family:inherit;
+  border:3px solid #b9d8ff;border-radius:14px;text-align:center;
+  letter-spacing:5px;outline:none;transition:border-color .2s;
+  color:var(--navy);font-weight:900;
+}
+.pw-input:focus{border-color:var(--blue)}
+.pw-btn{
+  margin-top:14px;width:100%;padding:14px;
+  background:var(--blue);color:white;border:none;border-radius:14px;
+  font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;
+  transition:background .15s;
+}
+.pw-btn:hover{background:#0d5fcc}
+.pw-error{
+  margin-top:10px;font-size:14px;font-weight:900;
+  color:var(--red);min-height:22px;
+}
+.pw-hint{margin-top:18px;font-size:12px;color:#aab;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD SCREEN — entire app hidden behind this -->
+<div id="pw-screen">
+  <div class="pw-box">
+    <div class="pw-logo">PF</div>
+    <div class="pw-title">Acceleration Explorer</div>
+    <div class="pw-sub">PhysicsFlow Mechanics<br>Enter the class password to continue.</div>
+    <input class="pw-input" type="password" id="pw-input" placeholder="••••••"
+           maxlength="10" onkeydown="if(event.key==='Enter')checkPassword()">
+    <button class="pw-btn" onclick="checkPassword()">Unlock →</button>
+    <div class="pw-error" id="pw-error"></div>
+    <div class="pw-hint">Ask your teacher for the password.</div>
+  </div>
+</div>
+
+<!-- ENTIRE APP — hidden until password correct -->
+<div id="app-wrapper">
+
+<header>
+  <div class="brand">
+    <div class="logo">PF</div>
+    <div>
+      <h1>Acceleration Explorer</h1>
+      <p class="subtitle">PhysicsFlow Mechanics — Speed up, slow down, change direction, and solve motion equations.</p>
+    </div>
+    <div class="top-actions no-print">
+      <button class="btn orange" onclick="resetAll()">↺ Reset App</button>
+    </div>
+  </div>
+</header>
+
+<nav class="no-print">
+  <button class="active" onclick="showTab(0)">① Welcome</button>
+  <button onclick="showTab(1)">② Concept Explorer</button>
+  <button onclick="showTab(2)">③ Direction & Signs</button>
+  <button onclick="showTab(3)">④ Calculator</button>
+  <button onclick="showTab(4)">⑤ Equations</button>
+  <button onclick="showTab(5)">⑥ Graph Connection</button>
+  <button onclick="showTab(6)">⑦ Safety</button>
+  <button onclick="showTab(7)">⑧ Challenge</button>
+  <button onclick="showTab(8)">⑨ Quiz</button>
+</nav>
+
+<main>
+
+<!-- ===== TAB 0: WELCOME ===== -->
+<section class="tab active">
+  <div class="card">
+    <h2>Welcome to the Acceleration Unit</h2>
+
+    <div class="info-band">
+      💡 <strong>Big Physics Idea:</strong> Acceleration does not only mean speeding up. Acceleration happens whenever velocity <em>changes</em> — whether speed increases, decreases, or direction changes.
+    </div>
+    <div class="grid two">
+      <div class="mini">
+        <h3>🎯 Learning Goals</h3>
+        <ul class="goal-list">
+          <li><div class="goal-num">1</div>Explain acceleration as a change in velocity over time.</li>
+          <li><div class="goal-num">2</div>Identify speeding up, slowing down, and direction change as forms of acceleration.</li>
+          <li><div class="goal-num">3</div>Distinguish positive and negative acceleration using direction.</li>
+          <li><div class="goal-num">4</div>Calculate acceleration using a = (v<sub>f</sub> − vᵢ) / t.</li>
+          <li><div class="goal-num">5</div>Use the three constant-acceleration equations of motion.</li>
+          <li><div class="goal-num">6</div>Connect slope of a v–t graph to acceleration.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="grid two" style="margin-bottom:14px">
+          <div class="mini"><h3>🔺 Speeding Up</h3><p>Velocity magnitude increases. Velocity and acceleration same direction.</p></div>
+          <div class="mini"><h3>🔻 Slowing Down</h3><p>Velocity magnitude decreases. Velocity and acceleration opposite directions.</p></div>
+          <div class="mini"><h3>🔄 Direction Change</h3><p>Object passes through zero. Direction of velocity reverses.</p></div>
+          <div class="mini"><h3>➡️ Constant Velocity</h3><p>No change in velocity. Acceleration = zero.</p></div>
+        </div>
+        <div class="mini mistake">
+          <strong>⚠️ Common Misconceptions:</strong>
+          <ul style="margin:6px 0 0 16px;line-height:1.9;font-size:14px">
+            <li>Acceleration only means speeding up. <strong>Wrong.</strong></li>
+            <li>Negative acceleration always means slowing down. <strong>Wrong.</strong></li>
+            <li>A stationary object cannot accelerate. <strong>Wrong — it can start moving.</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 1: CONCEPT EXPLORER ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Concept Explorer: What Is Acceleration?</h2>
+    <div class="grid two">
+      <div>
+        <label>Initial velocity vᵢ (m/s)</label>
+        <input type="range" id="c_vi" min="-30" max="30" value="5" oninput="syncNum('c_vi','c_vi_num');updateConcept()">
+        <input type="number" id="c_vi_num" value="5" oninput="syncRange('c_vi_num','c_vi');updateConcept()">
+        <label>Final velocity v<sub>f</sub> (m/s)</label>
+        <input type="range" id="c_vf" min="-30" max="30" value="20" oninput="syncNum('c_vf','c_vf_num');updateConcept()">
+        <input type="number" id="c_vf_num" value="20" oninput="syncRange('c_vf_num','c_vf');updateConcept()">
+        <label>Time t (s)</label>
+        <input type="range" id="c_t" min="1" max="20" value="5" oninput="syncNum('c_t','c_t_num');updateConcept()">
+        <input type="number" id="c_t_num" value="5" min="1" oninput="syncRange('c_t_num','c_t');updateConcept()">
+        <div class="mini idea" style="margin-top:12px">
+          a = (v<sub>f</sub> − vᵢ) / t<br>
+          <span id="concept-inline-calc" style="font-size:14px;color:#444"></span>
+        </div>
+      </div>
+      <div>
+        <canvas id="conceptCanvas"></canvas>
+        <div class="output" id="conceptOutput" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 2: DIRECTION & SIGNS ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Positive &amp; Negative Acceleration</h2>
+    <div class="grid two">
+      <div>
+        <label>Velocity direction</label>
+        <select id="dir_v" onchange="updateDirection()">
+          <option value="1">→ Right / Positive</option>
+          <option value="-1">← Left / Negative</option>
+        </select>
+        <label>Acceleration direction</label>
+        <select id="dir_a" onchange="updateDirection()">
+          <option value="1">→ Right / Positive</option>
+          <option value="-1">← Left / Negative</option>
+        </select>
+        <label>Velocity magnitude (m/s)</label>
+        <input type="range" id="dir_vm" min="1" max="30" value="12" oninput="updateDirection()">
+        <label>Acceleration magnitude (m/s²)</label>
+        <input type="range" id="dir_am" min="1" max="10" value="3" oninput="updateDirection()">
+        <div class="mini mistake" style="margin-top:12px">
+          ⚠️ <strong>Common Mistake:</strong> Negative acceleration does not always mean slowing down. A leftward-moving object with leftward acceleration is <em>speeding up</em>.
+        </div>
+        <div style="margin-top:12px">
+          <table>
+            <tr><th>v direction</th><th>a direction</th><th>Result</th></tr>
+            <tr><td>Same</td><td>Same</td><td><span class="tag green">Speeds up</span></td></tr>
+            <tr><td>Opposite</td><td>Opposite</td><td><span class="tag orange">Slows down</span></td></tr>
+          </table>
+        </div>
+      </div>
+      <div>
+        <canvas id="directionCanvas"></canvas>
+        <div class="output" id="directionOutput" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 3: CALCULATOR ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Acceleration Calculator</h2>
+    <div class="grid two">
+      <div>
+        <div class="equation">a = (v<sub>f</sub> − vᵢ) ÷ t</div>
+        <label>Initial velocity vᵢ (m/s)</label>
+        <input type="number" id="calc_vi" value="0" oninput="updateCalc()">
+        <label>Final velocity v<sub>f</sub> (m/s)</label>
+        <input type="number" id="calc_vf" value="24" oninput="updateCalc()">
+        <label>Time t (s)</label>
+        <input type="number" id="calc_t" value="6" min="0.01" step="0.1" oninput="updateCalc()">
+        <div class="row no-print" style="margin-top:14px">
+          <button class="btn blue" onclick="toggleSteps()">📋 Show / Hide Steps</button>
+        </div>
+      </div>
+      <div>
+        <div class="output" id="calcOutput"></div>
+        <div id="calc-interpretation" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <!-- STEP-BY-STEP PANEL -->
+    <div class="steps-panel" id="stepsPanel">
+      <h3 style="margin:0 0 8px;color:var(--navy)">📋 Step-by-Step Solution</h3>
+      <ol id="stepsList"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 4: EQUATIONS ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Equations of Motion</h2>
+    <p style="font-size:15px;margin-bottom:12px"><strong>Use these equations only when acceleration is constant.</strong></p>
+    <div class="grid three">
+      <div class="mini" id="eq-card-1">
+        <h3>Equation 1</h3>
+        <div class="equation" style="font-size:clamp(16px,2vw,26px)">v<sub>f</sub> = vᵢ + at</div>
+        <p style="font-size:14px">No displacement needed. Uses: vᵢ, v<sub>f</sub>, a, t.</p>
+      </div>
+      <div class="mini" id="eq-card-2">
+        <h3>Equation 2</h3>
+        <div class="equation" style="font-size:clamp(16px,2vw,26px)">d = vᵢt + ½at²</div>
+        <p style="font-size:14px">No final velocity needed. Uses: vᵢ, a, t, d.</p>
+      </div>
+      <div class="mini" id="eq-card-3">
+        <h3>Equation 3</h3>
+        <div class="equation" style="font-size:clamp(16px,2vw,26px)">v<sub>f</sub>² = vᵢ² + 2ad</div>
+        <p style="font-size:14px">No time needed. Uses: vᵢ, v<sub>f</sub>, a, d.</p>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="mini">
+        <h3>✅ Guided Equation Choice</h3>
+        <p style="font-size:14px">Tick the values you know:</p>
+        <label><input type="checkbox" class="known" value="vi" onchange="chooseEquation()"> vᵢ — initial velocity</label>
+        <label><input type="checkbox" class="known" value="vf" onchange="chooseEquation()"> v<sub>f</sub> — final velocity</label>
+        <label><input type="checkbox" class="known" value="a"  onchange="chooseEquation()"> a — acceleration</label>
+        <label><input type="checkbox" class="known" value="t"  onchange="chooseEquation()"> t — time</label>
+        <label><input type="checkbox" class="known" value="d"  onchange="chooseEquation()"> d — displacement</label>
+        <div class="output" id="equationChoice" style="margin-top:12px;min-height:60px">Tick values above to get a suggestion.</div>
+      </div>
+      <div class="mini">
+        <h3>🔢 Equation Solver</h3>
+        <label>Choose what to find</label>
+        <select id="solver_type" onchange="updateSolver()">
+          <option value="vf">Find v<sub>f</sub> using: v<sub>f</sub> = vᵢ + at</option>
+          <option value="d">Find d using: d = vᵢt + ½at²</option>
+          <option value="vf2">Find v<sub>f</sub> using: v<sub>f</sub>² = vᵢ² + 2ad</option>
+        </select>
+        <div class="grid two" style="margin-top:8px">
+          <div><label>vᵢ (m/s)</label><input type="number" id="s_vi" value="2" oninput="updateSolver()"></div>
+          <div><label>a (m/s²)</label><input type="number" id="s_a" value="3" oninput="updateSolver()"></div>
+          <div><label>t (s)</label><input type="number" id="s_t" value="4" oninput="updateSolver()"></div>
+          <div><label>d (m)</label><input type="number" id="s_d" value="8" oninput="updateSolver()"></div>
+        </div>
+        <div class="output" id="solverOutput" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 5: GRAPH ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Graph Connection: Slope of a v–t Graph</h2>
+    <div class="grid two">
+      <div>
+        <label>Initial velocity vᵢ (m/s)</label>
+        <input type="range" id="g_vi" min="-20" max="20" value="0" oninput="updateGraph()">
+        <label>Acceleration a (m/s²)</label>
+        <input type="range" id="g_a" min="-8" max="8" value="3" oninput="updateGraph()">
+        <label>Time span t (s)</label>
+        <input type="range" id="g_t" min="2" max="12" value="8" oninput="updateGraph()">
+        <div class="mini idea" style="margin-top:12px">
+          On a velocity–time graph, the <strong>slope = acceleration</strong>.<br>
+          Positive slope → positive a &nbsp;|&nbsp; Negative slope → negative a &nbsp;|&nbsp; Horizontal → a = 0
+        </div>
+        <div style="margin-top:10px">
+          <table>
+            <tr><th>Graph feature</th><th>Meaning</th></tr>
+            <tr><td>Upward slope ↗</td><td>Positive acceleration</td></tr>
+            <tr><td>Downward slope ↘</td><td>Negative acceleration</td></tr>
+            <tr><td>Horizontal →</td><td>Zero acceleration</td></tr>
+            <tr><td>Steeper slope</td><td>Larger |a|</td></tr>
+          </table>
+        </div>
+      </div>
+      <div>
+        <canvas id="graphCanvas"></canvas>
+        <div class="output" id="graphOutput" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 6: SAFETY ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Real-Life Safety Connection</h2>
+    <div class="info-band">
+      🚗 Seat belts and airbags increase stopping time. For the same velocity change (Δv), a <strong>longer stopping time gives a smaller acceleration</strong> — and therefore a smaller force on the body.
+      <br><strong>Formula: a = Δv / t</strong>
+    </div>
+    <div class="grid two">
+      <div>
+        <label>Initial speed before stopping (m/s)</label>
+        <input type="range" id="safe_v" min="5" max="40" value="25" oninput="updateSafety()">
+        <span id="safe_v_disp" style="font-weight:900;color:var(--navy)">25 m/s</span>
+
+        <label style="margin-top:14px">⏱ Stopping time — <em>without</em> safety system (s)</label>
+        <input type="range" id="safe_t1" min="1" max="15" value="2" oninput="updateSafety()">
+        <span id="safe_t1_disp" style="font-weight:900;color:var(--red)">2 s</span>
+
+        <label style="margin-top:14px">⏱ Stopping time — <em>with</em> safety system (s)</label>
+        <input type="range" id="safe_t2" min="1" max="20" value="8" oninput="updateSafety()">
+        <span id="safe_t2_disp" style="font-weight:900;color:var(--green)">8 s</span>
+
+        <div class="mini idea" style="margin-top:14px">
+          <strong>Why crumple zones work:</strong> the front of the car compresses, extending stopping time → reduces deceleration on passengers.
+        </div>
+      </div>
+      <div>
+        <canvas id="safetyCanvas" class="small-canvas"></canvas>
+        <div style="margin-top:12px">
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px">Without safety system</div>
+          <div class="safe-bar-wrap"><div class="safe-bar" id="safe_bar1" style="background:#e53935;width:90%"><span id="safe_a1_label"></span></div></div>
+          <div id="safe_a1_text" style="font-size:14px;font-weight:700;margin-bottom:12px"></div>
+
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px">With safety system</div>
+          <div class="safe-bar-wrap"><div class="safe-bar" id="safe_bar2" style="background:var(--green);width:30%"><span id="safe_a2_label"></span></div></div>
+          <div id="safe_a2_text" style="font-size:14px;font-weight:700"></div>
+        </div>
+        <div class="output" id="safetyOutput" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 7: CHALLENGE ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Challenge Mode</h2>
+
+    <!-- type legend -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      <span class="tag blue">① Identify the Motion</span>
+      <span class="tag orange">② Sign Detective</span>
+      <span class="tag purple">③ Equation Picker</span>
+      <span class="tag green">④ Calculate It</span>
+    </div>
+
+    <!-- score row -->
+    <div class="ch-score-row no-print" id="ch-score-row">
+      <span style="white-space:nowrap">Challenge <span id="ch-num">1</span> of <span id="ch-total">12</span></span>
+      <div class="progress-bar"><div class="progress-fill" id="ch-progress" style="width:0%"></div></div>
+      <span style="white-space:nowrap">Score: <span id="ch-score-disp" style="color:var(--blue)">0</span> / <span id="ch-score-total">12</span></span>
+    </div>
+
+    <!-- type badge -->
+    <div id="ch-type-badge" style="margin-bottom:10px"></div>
+
+    <!-- TYPE 1: animated canvas -->
+    <div id="ch-anim-wrap" style="display:none">
+      <canvas id="ch-anim-canvas" style="width:100%;height:130px;background:white;border:3px solid #c9ddff;border-radius:18px;display:block;margin-bottom:10px"></canvas>
+    </div>
+
+    <!-- TYPE 3: equation cards -->
+    <div id="ch-eq-wrap" style="display:none">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px" id="ch-eq-cards"></div>
+    </div>
+
+    <!-- TYPE 4: calculation input -->
+    <div id="ch-calc-wrap" style="display:none;margin-bottom:12px">
+      <div class="mini idea" id="ch-calc-given" style="margin-bottom:10px;font-size:15px"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="number" id="ch-calc-input" placeholder="Type your answer" style="max-width:200px">
+        <span id="ch-calc-unit" style="font-weight:900;font-size:15px;color:var(--navy)"></span>
+      </div>
+    </div>
+
+    <!-- question text -->
+    <div class="question" id="ch-question-box" style="margin-bottom:10px">
+      <p id="ch-question-text" style="margin:0;font-size:16px;font-weight:900;line-height:1.5"></p>
+    </div>
+
+    <!-- TYPE 1,2,3: radio choices -->
+    <div id="ch-choices-wrap"></div>
+
+    <!-- buttons -->
+    <div class="row no-print" id="ch-btn-row">
+      <button class="btn green" onclick="checkChallenge()">✅ Check Answer</button>
+      <button class="btn blue" id="ch-next-btn" onclick="nextChallenge()" style="display:none">Next →</button>
+    </div>
+
+    <div id="challengeFeedback"></div>
+
+    <!-- FINAL -->
+    <div id="ch-final-box" style="display:none">
+      <div class="score-box">
+        <div style="font-size:17px;font-weight:900">Challenge Complete!</div>
+        <div class="score-big" id="ch-final-score">0 / 12</div>
+        <div id="ch-final-msg" style="font-weight:900;font-size:16px;margin-top:6px"></div>
+      </div>
+      <div style="text-align:center;margin-top:12px" class="no-print">
+        <button class="btn orange" onclick="resetChallenge()">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB 8: QUIZ ===== -->
+<section class="tab">
+  <div class="card">
+    <h2>Self-Marked Quiz</h2>
+    <p style="font-size:15px">Answer all 10 questions, then submit. Take a screenshot of your result box.</p>
+    <label>Student name</label>
+    <input type="text" id="studentName" placeholder="Type your name here" style="max-width:340px;margin-bottom:14px">
+    <div id="quiz-container"></div>
+    <div class="row no-print" id="quiz-btn-row">
+      <button class="btn green" onclick="gradeQuiz()">✅ Submit Quiz</button>
+      <button class="btn orange" onclick="resetQuiz()">🔄 Reset Quiz</button>
+    </div>
+    <div id="quizResult"></div>
+  </div>
+</section>
+
+<p class="footer-note">PhysicsFlow | High School Physics | Mechanics & Motion | Acceleration Unit</p>
+</main>
+
+<script>
+// ===================================================
+// PASSWORD
+// ===================================================
+function checkPassword(){
+  const input=document.getElementById('pw-input').value.trim();
+  if(input==='ACC2026'){
+    document.getElementById('pw-screen').style.display='none';
+    document.getElementById('app-wrapper').style.display='block';
+  } else {
+    const err=document.getElementById('pw-error');
+    err.textContent='Incorrect password. Try again.';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+    setTimeout(()=>err.textContent='',2500);
+  }
+}
+
+// ===================================================
+// NAVIGATION
+// ===================================================
+const tabs=document.querySelectorAll('.tab');
+const navBtns=document.querySelectorAll('nav button');
+function showTab(i){
+  tabs.forEach((t,idx)=>t.classList.toggle('active',idx===i));
+  navBtns.forEach((b,idx)=>b.classList.toggle('active',idx===i));
+  setTimeout(updateAll,50);
+  // re-fire challenge animation when tab becomes visible — canvas now has real dimensions
+  if(i===7){
+    const c=challenges[chIdx];
+    if(c && c.type===1 && document.getElementById('ch-anim-wrap').style.display!=='none'){
+      setTimeout(()=>runChAnim(c.anim.vi, c.anim.vf, c.anim.color), 100);
+    }
+  }
+}
+function val(id){return parseFloat(document.getElementById(id).value)||0}
+function setText(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html}
+function syncRange(numId,rangeId){document.getElementById(rangeId).value=document.getElementById(numId).value}
+function syncNum(rangeId,numId){document.getElementById(numId).value=document.getElementById(rangeId).value}
+
+// ===================================================
+// CANVAS HELPERS
+// ===================================================
+function resizeCanvas(c){
+  const dpr=window.devicePixelRatio||1;
+  const rect=c.getBoundingClientRect();
+  c.width=rect.width*dpr;c.height=rect.height*dpr;
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w:rect.width,h:rect.height};
+}
+function drawAxis(ctx,w,h,labelY='v',labelX='t'){
+  ctx.clearRect(0,0,w,h);
+  // grid lines
+  ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1;
+  for(let i=1;i<5;i++){
+    const y=h*.1+i*(h*.82)/5;
+    ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(w-20,y);ctx.stroke();
+  }
+  // axes
+  ctx.lineWidth=3;ctx.strokeStyle='#0b1d4d';ctx.fillStyle='#0b1d4d';
+  ctx.font='bold 15px Trebuchet MS';
+  ctx.beginPath();ctx.moveTo(48,h-42);ctx.lineTo(w-20,h-42);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(48,h-42);ctx.lineTo(48,22);ctx.stroke();
+  ctx.fillText(labelX,w-28,h-20);ctx.fillText(labelY,14,32);
+}
+function drawCar(ctx,x,y,color='#1473e6',dir=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+  ctx.fillStyle=color;ctx.strokeStyle='#071b4d';ctx.lineWidth=2;
+  ctx.beginPath();
+  const r=8;const bx=-34,by=-17,bw=68,bh=28;
+  ctx.moveTo(bx+r,by);ctx.lineTo(bx+bw-r,by);ctx.arcTo(bx+bw,by,bx+bw,by+r,r);
+  ctx.lineTo(bx+bw,by+bh-r);ctx.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  ctx.lineTo(bx+r,by+bh);ctx.arcTo(bx,by+bh,bx,by+bh-r,r);
+  ctx.lineTo(bx,by+r);ctx.arcTo(bx,by,bx+r,by,r);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(-17,-34,34,20,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#dff1ff';ctx.fillRect(-12,-30,10,12);ctx.fillRect(4,-30,10,12);
+  ctx.fillStyle='#111';
+  ctx.beginPath();ctx.arc(-20,14,8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(22,14,8,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function arrow(ctx,x1,y1,x2,y2,color){
+  ctx.save();
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  const ang=Math.atan2(y2-y1,x2-x1);
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-14*Math.cos(ang-.45),y2-14*Math.sin(ang-.45));
+  ctx.lineTo(x2-14*Math.cos(ang+.45),y2-14*Math.sin(ang+.45));
+  ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+
+// ===================================================
+// TAB 1: CONCEPT EXPLORER
+// ===================================================
+function updateConcept(){
+  const vi=val('c_vi'),vf=val('c_vf'),t=Math.max(0.1,val('c_t'));
+  const a=(vf-vi)/t,dv=vf-vi;
+  const c=document.getElementById('conceptCanvas');
+  const {ctx,w,h}=resizeCanvas(c);
+  drawAxis(ctx,w,h,'v (m/s)','time (s)');
+  const yBase=h-42;
+  const range=Math.max(Math.abs(vi),Math.abs(vf),10)+5;
+  const toY=v=>yBase-(v/range)*(yBase-30);
+  ctx.strokeStyle=a>=0?'#17a34a':'#e53935';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(60,toY(vi));ctx.lineTo(w-50,toY(vf));ctx.stroke();
+  // cars
+  drawCar(ctx,w*.22,h*.78,'#ff5050',vi>=0?1:-1);
+  drawCar(ctx,w*.75,h*.78,'#1473e6',vf>=0?1:-1);
+  // labels
+  ctx.fillStyle='#071b4d';ctx.font='bold 15px Trebuchet MS';
+  ctx.fillText('vᵢ='+vi+' m/s',58,28);
+  ctx.fillText('vf='+vf+' m/s',w-160,28);
+  // inline calc
+  const el=document.getElementById('concept-inline-calc');
+  if(el)el.textContent=`= (${vf} − ${vi}) / ${t} = ${a.toFixed(2)} m/s²`;
+  // type
+  let type,tcolor;
+  if(Math.abs(dv)<0.01){type='constant velocity';tcolor='navy';}
+  else if(Math.sign(vi)!==Math.sign(vf)&&vi!==0&&vf!==0){type='changing direction';tcolor='orange';}
+  else if(Math.abs(vf)>Math.abs(vi)){type='speeding up';tcolor='green';}
+  else{type='slowing down';tcolor='red';}
+  setText('conceptOutput',
+    `<strong>Δv = ${dv.toFixed(2)} m/s &nbsp;|&nbsp; a = ${a.toFixed(2)} m/s²</strong><br>
+     The object is <span class="tag ${tcolor}">${type}</span>.
+     ${a>0?'Positive acceleration.':a<0?'Negative acceleration.':'Zero acceleration.'}`
+  );
+}
+
+// ===================================================
+// TAB 2: DIRECTION & SIGNS
+// ===================================================
+function updateDirection(){
+  const vd=val('dir_v'),ad=val('dir_a');
+  const vm=val('dir_vm'),am=val('dir_am');
+  const c=document.getElementById('directionCanvas');
+  const {ctx,w,h}=resizeCanvas(c);
+  ctx.clearRect(0,0,w,h);
+  // number line
+  ctx.strokeStyle='#071b4d';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(40,h*.72);ctx.lineTo(w-40,h*.72);ctx.stroke();
+  ctx.fillStyle='#071b4d';ctx.font='bold 14px Trebuchet MS';
+  for(let i=-2;i<=2;i++){
+    const x=w/2+i*(w-100)/4;
+    ctx.beginPath();ctx.moveTo(x,h*.72-8);ctx.lineTo(x,h*.72+8);ctx.stroke();
+    ctx.fillText(i,x-5,h*.72+28);
+  }
+  drawCar(ctx,w/2,h*.44,'#ff5050',vd);
+  // velocity arrow
+  const vScale=Math.min(vm*3,w*.38);
+  const aScale=Math.min(am*8,w*.38);
+  arrow(ctx,w/2,h*.25,w/2+vd*vScale,h*.25,'#1473e6');
+  arrow(ctx,w/2,h*.56,w/2+ad*aScale,h*.56,ad>0?'#17a34a':'#e53935');
+  ctx.fillStyle='#071b4d';ctx.font='bold 14px Trebuchet MS';
+  ctx.fillText('velocity',w/2-34,h*.19);
+  ctx.fillText('acceleration',w/2-50,h*.50);
+  // result
+  const same=vd===ad;
+  const signA=ad>0?'positive':'negative';
+  const signV=vd>0?'positive (→)':'negative (←)';
+  setText('directionOutput',
+    `<strong>Velocity is ${signV} &nbsp;|&nbsp; Acceleration is ${signA}</strong><br>
+     They point in <strong>${same?'the SAME direction':'OPPOSITE directions'}</strong> → the object <span class="tag ${same?'green':'orange'}">${same?'speeds up':'slows down'}</span>.`
+  );
+}
+
+// ===================================================
+// TAB 3: CALCULATOR + STEP-BY-STEP
+// ===================================================
+let stepsOpen=false;
+function toggleSteps(){
+  stepsOpen=!stepsOpen;
+  const panel=document.getElementById('stepsPanel');
+  panel.classList.toggle('open',stepsOpen);
+}
+
+function updateCalc(){
+  const vi=val('calc_vi'),vf=val('calc_vf'),t=Math.max(0.0001,val('calc_t'));
+  const dv=vf-vi,a=dv/t;
+  const aFmt=a.toFixed(3),dvFmt=dv.toFixed(3);
+  let sign,scolor;
+  if(Math.abs(a)<0.001){sign='zero acceleration — constant velocity';scolor='navy';}
+  else if(a>0){sign='positive acceleration';scolor='green';}
+  else{sign='negative acceleration';scolor='red';}
+  setText('calcOutput',
+    `<strong>Δv = v<sub>f</sub> − vᵢ = ${vf} − ${vi} = ${dvFmt} m/s</strong><br>
+     <strong>a = Δv / t = ${dvFmt} / ${t} = ${aFmt} m/s²</strong><br>
+     Interpretation: <span class="tag ${scolor}">${sign}</span>`
+  );
+  // interpretation panel
+  const interp=document.getElementById('calc-interpretation');
+  if(interp){
+    if(a>0&&vi>=0) interp.innerHTML='<div class="mini success">✅ Object is speeding up (positive direction).</div>';
+    else if(a<0&&vi>0) interp.innerHTML='<div class="mini mistake">Object is slowing down (decelerating in positive direction).</div>';
+    else if(a<0&&vi<0) interp.innerHTML='<div class="mini success">Object moving left is speeding up (same direction as a).</div>';
+    else if(a>0&&vi<0) interp.innerHTML='<div class="mini mistake">Object moving left is slowing down (a opposes motion).</div>';
+    else interp.innerHTML='';
+  }
+  // steps
+  const list=document.getElementById('stepsList');
+  if(list) list.innerHTML=`
+    <li><strong>Write the formula:</strong> <code>a = (v<sub>f</sub> − vᵢ) / t</code></li>
+    <li><strong>Identify values:</strong> <code>vᵢ = ${vi} m/s, v<sub>f</sub> = ${vf} m/s, t = ${t} s</code></li>
+    <li><strong>Calculate Δv:</strong> <code>Δv = ${vf} − ${vi} = ${dvFmt} m/s</code></li>
+    <li><strong>Calculate a:</strong> <code>a = ${dvFmt} / ${t} = ${aFmt} m/s²</code></li>
+    <li><strong>Interpret the sign:</strong> ${sign.charAt(0).toUpperCase()+sign.slice(1)}.</li>
+  `;
+}
+
+// ===================================================
+// TAB 4: EQUATIONS
+// ===================================================
+function chooseEquation(){
+  const known=[...document.querySelectorAll('.known:checked')].map(x=>x.value);
+  const has=v=>known.includes(v);
+  // reset highlights
+  ['eq-card-1','eq-card-2','eq-card-3'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.style.background='#fff';el.style.borderColor='#8bbcff';}
+  });
+  let msg='Tick at least three known values to get a suggestion.',eqNum=0;
+  if(has('vi')&&has('a')&&has('t')&&!has('vf')){msg='Use <strong>Equation 1: v<sub>f</sub> = vᵢ + at</strong> — finds final velocity.';eqNum=1;}
+  else if(has('vi')&&has('vf')&&has('t')&&!has('a')){msg='Use the basic formula: <strong>a = (v<sub>f</sub> − vᵢ) / t</strong>.';eqNum=1;}
+  else if(has('vi')&&has('a')&&has('t')&&!has('d')){msg='Use <strong>Equation 2: d = vᵢt + ½at²</strong> — finds displacement.';eqNum=2;}
+  else if(has('vi')&&has('a')&&has('d')&&!has('vf')){msg='Use <strong>Equation 3: v<sub>f</sub>² = vᵢ² + 2ad</strong> — finds final velocity without time.';eqNum=3;}
+  else if(has('vi')&&has('vf')&&has('d')&&!has('a')){msg='Use <strong>Equation 3: v<sub>f</sub>² = vᵢ² + 2ad</strong> rearranged — finds acceleration.';eqNum=3;}
+  else if(known.length<3){msg='You usually need at least <strong>three</strong> known values.';}
+  setText('equationChoice','<span style="font-size:14px">'+msg+'</span>');
+  if(eqNum){
+    const el=document.getElementById('eq-card-'+eqNum);
+    if(el){el.style.background='#fffde7';el.style.borderColor='#f2b705';}
+  }
+}
+
+function updateSolver(){
+  const type=document.getElementById('solver_type').value;
+  const vi=val('s_vi'),a=val('s_a'),t=val('s_t'),d=val('s_d');
+  let msg='';
+  if(type==='vf'){
+    const vf=vi+a*t;
+    msg=`<strong>v<sub>f</sub> = vᵢ + at</strong><br>v<sub>f</sub> = ${vi} + (${a})(${t})<br>v<sub>f</sub> = <span style="color:var(--green);font-size:1.1em">${vf.toFixed(3)} m/s</span>`;
+  } else if(type==='d'){
+    const disp=vi*t+0.5*a*t*t;
+    msg=`<strong>d = vᵢt + ½at²</strong><br>d = (${vi})(${t}) + ½(${a})(${t})²<br>d = <span style="color:var(--green);font-size:1.1em">${disp.toFixed(3)} m</span>`;
+  } else {
+    const inside=vi*vi+2*a*d;
+    msg=`<strong>v<sub>f</sub>² = vᵢ² + 2ad</strong><br>v<sub>f</sub>² = ${vi}² + 2(${a})(${d}) = ${inside.toFixed(3)}<br>`;
+    msg+=inside>=0?`v<sub>f</sub> = <span style="color:var(--green);font-size:1.1em">${Math.sqrt(inside).toFixed(3)} m/s</span>`
+                 :`<span style="color:var(--red)">No real answer — check your signs.</span>`;
+  }
+  setText('solverOutput',msg);
+}
+
+// ===================================================
+// TAB 5: GRAPH
+// ===================================================
+function updateGraph(){
+  const vi=val('g_vi'),a=val('g_a'),t=val('g_t'),vf=vi+a*t;
+  const c=document.getElementById('graphCanvas');
+  const {ctx,w,h}=resizeCanvas(c);
+  drawAxis(ctx,w,h,'v (m/s)','t (s)');
+  const yBase=h-42;
+  const maxV=Math.max(Math.abs(vi),Math.abs(vf),8)+4;
+  const mapY=v=>yBase-(v/maxV)*(yBase-30);
+  // zero line
+  ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(48,mapY(0));ctx.lineTo(w-20,mapY(0));ctx.stroke();
+  // v-t line
+  ctx.strokeStyle=a>0?'#17a34a':a<0?'#e53935':'#1473e6';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(60,mapY(vi));ctx.lineTo(w-45,mapY(vf));ctx.stroke();
+  // dots
+  ctx.fillStyle=ctx.strokeStyle;
+  ctx.beginPath();ctx.arc(60,mapY(vi),7,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(w-45,mapY(vf),7,0,Math.PI*2);ctx.fill();
+  // labels
+  ctx.fillStyle='#071b4d';ctx.font='bold 14px Trebuchet MS';
+  ctx.fillText('vᵢ='+vi,58,mapY(vi)-10);
+  ctx.fillText('vf='+vf.toFixed(1),w-110,mapY(vf)-10);
+  ctx.fillStyle=a>0?'#17a34a':a<0?'#e53935':'#1473e6';
+  ctx.font='bold 15px Trebuchet MS';
+  ctx.fillText('slope = a = '+a+' m/s²',70,42);
+  setText('graphOutput',
+    `vᵢ = ${vi} m/s &nbsp;|&nbsp; v<sub>f</sub> after ${t} s = ${vf.toFixed(2)} m/s<br>
+     The slope is <strong>${a>0?'positive (upward ↗)':a<0?'negative (downward ↘)':'zero (horizontal →)'}</strong><br>
+     → acceleration = <strong>${a} m/s²</strong>`
+  );
+}
+
+// ===================================================
+// TAB 6: SAFETY (with bars + g-force)
+// ===================================================
+function updateSafety(){
+  const v=val('safe_v'),t1=val('safe_t1'),t2=val('safe_t2');
+  const a1=v/t1,a2=v/t2;
+  const g1=(a1/9.81).toFixed(1),g2=(a2/9.81).toFixed(1);
+
+  // update displays
+  const el=id=>document.getElementById(id);
+  if(el('safe_v_disp'))  el('safe_v_disp').textContent=v+' m/s';
+  if(el('safe_t1_disp')) el('safe_t1_disp').textContent=t1+' s';
+  if(el('safe_t2_disp')) el('safe_t2_disp').textContent=t2+' s';
+
+  // canvas
+  const c=el('safetyCanvas');const {ctx,w,h}=resizeCanvas(c);
+  ctx.clearRect(0,0,w,h);
+  ctx.font='bold 14px Trebuchet MS';ctx.fillStyle='#071b4d';
+  drawCar(ctx,w*.2,h*.42,'#e53935',1);
+  drawCar(ctx,w*.72,h*.42,'#1473e6',1);
+  arrow(ctx,w*.05,h*.65,w*.36,h*.65,'#e53935');
+  arrow(ctx,w*.55,h*.65,w*.92,h*.65,'#17a34a');
+  ctx.fillStyle='#e53935';ctx.fillText('SHORT stop',w*.06,h*.82);
+  ctx.fillStyle='#17a34a';ctx.fillText('LONGER stop',w*.55,h*.82);
+  ctx.fillStyle='#071b4d';
+  ctx.fillText('a = '+a1.toFixed(1)+' m/s²',w*.06,h*.94);
+  ctx.fillText('a = '+a2.toFixed(1)+' m/s²',w*.55,h*.94);
+
+  // bars — relative to a1
+  const pct2=Math.min(100,Math.round((a2/a1)*100));
+  if(el('safe_bar1')) el('safe_bar1').style.width='90%';
+  if(el('safe_bar2')) el('safe_bar2').style.width=Math.max(5,pct2*.9)+'%';
+  if(el('safe_a1_label')) el('safe_a1_label').textContent=a1.toFixed(1)+' m/s²  ('+g1+' g)';
+  if(el('safe_a2_label')) el('safe_a2_label').textContent=a2.toFixed(1)+' m/s²  ('+g2+' g)';
+  if(el('safe_a1_text'))  el('safe_a1_text').textContent='Deceleration: '+a1.toFixed(2)+' m/s²  ≈ '+g1+' g';
+  if(el('safe_a2_text'))  el('safe_a2_text').textContent='Deceleration: '+a2.toFixed(2)+' m/s²  ≈ '+g2+' g';
+
+  const reduction=Math.round((1-a2/a1)*100);
+  setText('safetyOutput',
+    `Stopping from <strong>${v} m/s</strong> to 0 m/s:<br>
+     Without protection: a = <strong>${a1.toFixed(2)} m/s² (${g1} g)</strong><br>
+     With safety system: a = <strong>${a2.toFixed(2)} m/s² (${g2} g)</strong><br>
+     🛡️ The safety system reduces deceleration by <strong>${reduction}%</strong>.`
+  );
+}
+
+// ===================================================
+// TAB 7: CHALLENGE MODE — 4 distinct types
+// ===================================================
+// TYPE 1: identify-motion  (animated canvas)
+// TYPE 2: sign-detective   (radio: positive / negative / zero)
+// TYPE 3: equation-picker  (clickable equation cards)
+// TYPE 4: calculate-it     (numeric input)
+
+const challenges=[
+
+  // ----- TYPE 1: Identify the Motion -----
+  {type:1, tag:'blue', label:'① Identify the Motion',
+   anim:{vi:3, vf:14, color:'#1473e6'},
+   q:'Watch the car. Choose what best describes its motion.',
+   choices:['Speeding up','Slowing down','Constant velocity','Changing direction'],
+   ans:'Speeding up',
+   exp:'The car moves right and its speed increases — velocity and acceleration are in the same direction.'},
+
+  {type:1, tag:'blue', label:'① Identify the Motion',
+   anim:{vi:18, vf:4, color:'#e53935'},
+   q:'Watch the car. Choose what best describes its motion.',
+   choices:['Speeding up','Slowing down','Constant velocity','Changing direction'],
+   ans:'Slowing down',
+   exp:'The car is moving right but its speed decreases — acceleration opposes the motion.'},
+
+  {type:1, tag:'blue', label:'① Identify the Motion',
+   anim:{vi:10, vf:10, color:'#17a34a'},
+   q:'Watch the car. Choose what best describes its motion.',
+   choices:['Speeding up','Slowing down','Constant velocity','Changing direction'],
+   ans:'Constant velocity',
+   exp:'Speed and direction do not change → acceleration is zero → constant velocity.'},
+
+  {type:1, tag:'blue', label:'① Identify the Motion',
+   anim:{vi:8, vf:-8, color:'#6b35b8'},
+   q:'Watch the car. Choose what best describes its motion.',
+   choices:['Speeding up','Slowing down','Constant velocity','Changing direction'],
+   ans:'Changing direction',
+   exp:'The velocity passes through zero and reverses direction — the car changed direction.'},
+
+  // ----- TYPE 2: Sign Detective -----
+  {type:2, tag:'orange', label:'② Sign Detective',
+   q:'A car moves to the RIGHT and is speeding up. The sign of its acceleration is…',
+   choices:['Positive ✚','Negative −','Zero 0'],
+   ans:'Positive ✚',
+   exp:'Moving right (positive) and speeding up → acceleration points right → positive.'},
+
+  {type:2, tag:'orange', label:'② Sign Detective',
+   q:'A car moves to the LEFT and is speeding up. The sign of its acceleration is…',
+   choices:['Positive ✚','Negative −','Zero 0'],
+   ans:'Negative −',
+   exp:'Moving left (negative) and speeding up → acceleration also points left → negative. Negative acceleration does NOT always mean slowing down!'},
+
+  {type:2, tag:'orange', label:'② Sign Detective',
+   q:'A car moves to the RIGHT and is slowing down. The sign of its acceleration is…',
+   choices:['Positive ✚','Negative −','Zero 0'],
+   ans:'Negative −',
+   exp:'Moving right but decelerating → acceleration points left (opposite motion) → negative.'},
+
+  {type:2, tag:'orange', label:'② Sign Detective',
+   q:'An object moves at 12 m/s for 10 seconds without changing speed or direction. The sign of its acceleration is…',
+   choices:['Positive ✚','Negative −','Zero 0'],
+   ans:'Zero 0',
+   exp:'No change in velocity → acceleration = zero.'},
+
+  // ----- TYPE 3: Equation Picker -----
+  {type:3, tag:'purple', label:'③ Equation Picker',
+   q:'You know vᵢ, a, and t. You want to find v<sub>f</sub>. Which equation?',
+   ans:'vf = vi + at',
+   exp:'Equation 1 links vᵢ, v<sub>f</sub>, a, and t directly — no displacement needed.'},
+
+  {type:3, tag:'purple', label:'③ Equation Picker',
+   q:'You know vᵢ, a, and t. You want to find displacement d. Which equation?',
+   ans:'d = vi*t + 0.5*a*t^2',
+   exp:'Equation 2 finds displacement from vᵢ, a, and t — no v<sub>f</sub> needed.'},
+
+  // ----- TYPE 4: Calculate It -----
+  {type:4, tag:'green', label:'④ Calculate It',
+   q:'A car accelerates from rest to 24 m/s in 6 s. Calculate the acceleration.',
+   given:'vᵢ = 0 m/s &nbsp;|&nbsp; v<sub>f</sub> = 24 m/s &nbsp;|&nbsp; t = 6 s',
+   ans:4, tol:0.1, unit:'m/s²',
+   exp:'a = (24 − 0) / 6 = 4 m/s²'},
+
+  {type:4, tag:'green', label:'④ Calculate It',
+   q:'A ball decelerates from 30 m/s to 6 m/s in 8 s. Calculate the acceleration.',
+   given:'vᵢ = 30 m/s &nbsp;|&nbsp; v<sub>f</sub> = 6 m/s &nbsp;|&nbsp; t = 8 s',
+   ans:-3, tol:0.1, unit:'m/s²',
+   exp:'a = (6 − 30) / 8 = −24 / 8 = −3 m/s²'},
+];
+
+// ---- animation state ----
+let chAnimFrame=null, chAnimPos=15, chAnimDir=1, chAnimSpeed=0;
+
+function stopChAnim(){
+  if(chAnimFrame){cancelAnimationFrame(chAnimFrame);chAnimFrame=null;}
+}
+
+function runChAnim(vi, vf, color){
+  stopChAnim();
+  const canvas=document.getElementById('ch-anim-canvas');
+  if(!canvas) return;
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.getBoundingClientRect();
+  // if canvas has no dimensions yet (tab was hidden), retry after layout
+  if(rect.width===0){
+    setTimeout(()=>runChAnim(vi, vf, color), 150);
+    return;
+  }
+  canvas.width=rect.width*dpr; canvas.height=rect.height*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=rect.width, H=rect.height;
+
+  // position cycles across track
+  let pos=W*0.1;
+  // current speed starts at |vi|, targets |vf|
+  let speed=Math.abs(vi);
+  const targetSpeed=Math.abs(vf);
+  const dir=(vi===0&&vf===0)?1:(vi>=0?1:-1);
+  // for direction change scenario vi>0 vf<0
+  let currentDir=vi>=0?1:-1;
+  if(vi===0) currentDir=1;
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    // road
+    ctx.fillStyle='#f8fbff';
+    ctx.fillRect(0,0,W,H);
+    // road surface
+    ctx.fillStyle='#e8f0fa';
+    ctx.fillRect(0,H*0.6,W,H*0.4);
+    // dashes
+    ctx.fillStyle='rgba(100,140,200,0.25)';
+    for(let x=0;x<W;x+=60){ctx.fillRect(x,H*0.72,36,4);}
+    // speed label
+    ctx.fillStyle='#071b4d';
+    ctx.font='bold 14px Trebuchet MS';
+    ctx.fillText('v = '+speed.toFixed(1)+' m/s',10,22);
+
+    // draw car at pos
+    ctx.save();
+    ctx.translate(pos, H*0.48);
+    ctx.scale(currentDir,1);
+    // body
+    ctx.fillStyle=color; ctx.strokeStyle='#071b4d'; ctx.lineWidth=2;
+    ctx.beginPath();
+    const r=7,bx=-32,by=-15,bw=64,bh=26;
+    ctx.moveTo(bx+r,by);ctx.lineTo(bx+bw-r,by);ctx.arcTo(bx+bw,by,bx+bw,by+r,r);
+    ctx.lineTo(bx+bw,by+bh-r);ctx.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+    ctx.lineTo(bx+r,by+bh);ctx.arcTo(bx,by+bh,bx,by+bh-r,r);
+    ctx.lineTo(bx,by+r);ctx.arcTo(bx,by,bx+r,by,r);ctx.closePath();
+    ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.roundRect(-16,-32,32,20,5);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#dff1ff';ctx.fillRect(-11,-28,9,11);ctx.fillRect(4,-28,9,11);
+    ctx.fillStyle='#111';
+    ctx.beginPath();ctx.arc(-18,13,7,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(20,13,7,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    // nudge speed toward target
+    if(Math.abs(speed-targetSpeed)>0.1){
+      speed+=(targetSpeed-speed)*0.02;
+    }
+    // direction change case: flip when reaching centre
+    if(vi>0&&vf<0&&pos>W*0.75){currentDir=-1;}
+    if(vi<0&&vf>0&&pos<W*0.25){currentDir=1;}
+
+    pos+=currentDir*speed*0.4;
+    if(pos>W*0.92) pos=W*0.1;
+    if(pos<W*0.05) pos=W*0.9;
+
+    chAnimFrame=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// ---- equation card data ----
+const eqCards=[
+  {id:'vf = vi + at',    label:'v<sub>f</sub> = vᵢ + at',        vars:'Uses: vᵢ, v<sub>f</sub>, a, t'},
+  {id:'d = vi*t + 0.5*a*t^2', label:'d = vᵢt + ½at²',             vars:'Uses: vᵢ, a, t, d'},
+  {id:'vf^2 = vi^2 + 2ad', label:'v<sub>f</sub>² = vᵢ² + 2ad',   vars:'Uses: vᵢ, v<sub>f</sub>, a, d'},
+];
+
+// ---- challenge state ----
+let chIdx=0, chScore=0, chAnswered=false, chSelectedEq=null;
+
+const typeTags={
+  1:'<span class="tag blue">① Identify the Motion</span>',
+  2:'<span class="tag orange">② Sign Detective</span>',
+  3:'<span class="tag purple">③ Equation Picker</span>',
+  4:'<span class="tag green">④ Calculate It</span>',
+};
+
+function initChallenge(){
+  chIdx=0; chScore=0; chAnswered=false; chSelectedEq=null;
+  stopChAnim();
+  document.getElementById('ch-total').textContent=challenges.length;
+  document.getElementById('ch-score-total').textContent=challenges.length;
+  document.getElementById('ch-final-box').style.display='none';
+  document.getElementById('ch-score-row').style.display='flex';
+  document.getElementById('ch-question-box').style.display='block';
+  document.getElementById('ch-btn-row').style.display='flex';
+  renderChallenge();
+}
+
+function renderChallenge(){
+  if(chIdx>=challenges.length){endChallenge();return;}
+  stopChAnim();
+  chAnswered=false; chSelectedEq=null;
+  const c=challenges[chIdx];
+
+  // update header
+  document.getElementById('ch-num').textContent=chIdx+1;
+  document.getElementById('ch-score-disp').textContent=chScore;
+  document.getElementById('ch-progress').style.width=Math.round((chIdx/challenges.length)*100)+'%';
+  document.getElementById('ch-next-btn').style.display='none';
+  document.getElementById('challengeFeedback').innerHTML='';
+  document.getElementById('ch-type-badge').innerHTML=typeTags[c.type]||'';
+  document.getElementById('ch-question-text').innerHTML=c.q;
+
+  // hide all type-specific panels
+  document.getElementById('ch-anim-wrap').style.display='none';
+  document.getElementById('ch-eq-wrap').style.display='none';
+  document.getElementById('ch-calc-wrap').style.display='none';
+  document.getElementById('ch-choices-wrap').innerHTML='';
+
+  if(c.type===1){
+    // animated canvas
+    document.getElementById('ch-anim-wrap').style.display='block';
+    // use larger delay so canvas has layout dimensions whether tab just opened or not
+    setTimeout(()=>runChAnim(c.anim.vi, c.anim.vf, c.anim.color), 120);
+    // radio choices
+    buildRadioChoices(c.choices);
+  }
+  else if(c.type===2){
+    buildRadioChoices(c.choices);
+  }
+  else if(c.type===3){
+    document.getElementById('ch-eq-wrap').style.display='block';
+    const wrap=document.getElementById('ch-eq-cards');
+    wrap.innerHTML=eqCards.map(eq=>`
+      <div class="eq-pick-card" id="eqcard-${eq.id.replace(/[^a-z0-9]/gi,'')}"
+           onclick="selectEqCard('${eq.id}',this)"
+           style="border:3px solid #b9d8ff;border-radius:16px;padding:14px 18px;cursor:pointer;
+                  background:white;transition:all .15s;min-width:180px;flex:1">
+        <div style="font-size:clamp(15px,2vw,22px);font-weight:900;color:var(--navy);margin-bottom:4px">${eq.label}</div>
+        <div style="font-size:13px;color:#556;font-weight:700">${eq.vars}</div>
+      </div>`).join('');
+  }
+  else if(c.type===4){
+    document.getElementById('ch-calc-wrap').style.display='block';
+    document.getElementById('ch-calc-given').innerHTML='<strong>Given:</strong> '+c.given;
+    document.getElementById('ch-calc-unit').textContent=c.unit;
+    const inp=document.getElementById('ch-calc-input');
+    inp.value=''; inp.disabled=false;
+    inp.onkeydown=e=>{if(e.key==='Enter')checkChallenge();};
+  }
+}
+
+function buildRadioChoices(choices){
+  document.getElementById('ch-choices-wrap').innerHTML=
+    choices.map((ch,i)=>
+      `<label class="answer-choice" id="ch-opt-${i}">
+         <input type="radio" name="challenge" value="${ch}"> ${ch}
+       </label>`
+    ).join('');
+}
+
+function selectEqCard(id, el){
+  if(chAnswered) return;
+  chSelectedEq=id;
+  document.querySelectorAll('.eq-pick-card').forEach(c=>{
+    c.style.borderColor='#b9d8ff';
+    c.style.background='white';
+  });
+  el.style.borderColor='var(--blue)';
+  el.style.background='#eaf5ff';
+}
+
+function checkChallenge(){
+  if(chAnswered) return;
+  const c=challenges[chIdx];
+  let ok=false;
+
+  if(c.type===1||c.type===2){
+    const picked=document.querySelector('input[name=challenge]:checked');
+    if(!picked){
+      document.getElementById('challengeFeedback').innerHTML='<div class="feedback bad">Please choose an answer first.</div>';
+      return;
+    }
+    ok=picked.value===c.ans;
+    document.querySelectorAll('.answer-choice').forEach(el=>{
+      const v=el.querySelector('input').value;
+      if(v===c.ans) el.classList.add('correct-choice');
+      else if(v===picked.value&&!ok) el.classList.add('wrong-choice');
+      el.querySelector('input').disabled=true;
+    });
+  }
+  else if(c.type===3){
+    if(!chSelectedEq){
+      document.getElementById('challengeFeedback').innerHTML='<div class="feedback bad">Please tap an equation card first.</div>';
+      return;
+    }
+    ok=chSelectedEq===c.ans;
+    // highlight cards
+    eqCards.forEach(eq=>{
+      const safeId='eqcard-'+eq.id.replace(/[^a-z0-9]/gi,'');
+      const el=document.getElementById(safeId);
+      if(!el) return;
+      if(eq.id===c.ans){el.style.borderColor='var(--green)';el.style.background='#effff4';}
+      else if(eq.id===chSelectedEq&&!ok){el.style.borderColor='var(--red)';el.style.background='#fff0f0';}
+    });
+  }
+  else if(c.type===4){
+    const inp=document.getElementById('ch-calc-input');
+    const val=parseFloat(inp.value);
+    if(isNaN(val)){
+      document.getElementById('challengeFeedback').innerHTML='<div class="feedback bad">Please enter a number.</div>';
+      return;
+    }
+    ok=Math.abs(val-c.ans)<=c.tol;
+    inp.disabled=true;
+    inp.style.borderColor=ok?'var(--green)':'var(--red)';
+  }
+
+  chAnswered=true;
+  if(ok) chScore++;
+  document.getElementById('ch-score-disp').textContent=chScore;
+  document.getElementById('challengeFeedback').innerHTML=
+    `<div class="feedback ${ok?'ok':'bad'}">${ok?'✅ Correct!':'❌ Not quite.'} ${c.exp}</div>`;
+  document.getElementById('ch-next-btn').style.display='inline-block';
+}
+
+function nextChallenge(){chIdx++;renderChallenge();}
+
+function endChallenge(){
+  stopChAnim();
+  document.getElementById('ch-question-box').style.display='none';
+  document.getElementById('ch-anim-wrap').style.display='none';
+  document.getElementById('ch-eq-wrap').style.display='none';
+  document.getElementById('ch-calc-wrap').style.display='none';
+  document.getElementById('ch-choices-wrap').innerHTML='';
+  document.getElementById('ch-btn-row').style.display='none';
+  document.getElementById('challengeFeedback').innerHTML='';
+  document.getElementById('ch-type-badge').innerHTML='';
+  document.getElementById('ch-progress').style.width='100%';
+  document.getElementById('ch-final-box').style.display='block';
+  document.getElementById('ch-final-score').textContent=chScore+' / '+challenges.length;
+  const pct=chScore/challenges.length;
+  document.getElementById('ch-final-msg').textContent=
+    pct>=0.833?'🏆 Excellent — all four challenge types mastered!':
+    pct>=0.583?'👍 Good effort — review any missed types and retry.':
+    '📚 Keep practising — work through the app tabs then try again.';
+}
+
+function resetChallenge(){initChallenge();}
+
+// ===================================================
+// TAB 8: QUIZ
+// ===================================================
+const quizData=[
+  {q:'Acceleration means…',opts:['Change in distance only','Change in velocity over time','Speed only','Time only'],ans:1,cat:'concept'},
+  {q:'A car turning at constant speed is…',opts:['Accelerating','Not accelerating','At rest','Moving with zero velocity'],ans:0,cat:'concept'},
+  {q:'If velocity and acceleration point in the SAME direction, the object…',opts:['Speeds up','Slows down','Must stop','Has zero acceleration'],ans:0,cat:'signs'},
+  {q:'Negative acceleration ALWAYS means slowing down.',opts:['True','False'],ans:1,cat:'signs'},
+  {q:'A car goes from 0 to 20 m/s in 5 s. Its acceleration is…',opts:['4 m/s²','5 m/s²','20 m/s²','100 m/s²'],ans:0,cat:'calc'},
+  {q:'A cyclist slows from 12 m/s to 4 m/s in 4 s. The acceleration is…',opts:['2 m/s²','−2 m/s²','4 m/s²','−4 m/s²'],ans:1,cat:'calc'},
+  {q:'On a v–t graph, the slope represents…',opts:['Displacement','Distance','Acceleration','Mass'],ans:2,cat:'graph'},
+  {q:'Which equation finds v<sub>f</sub> when you know vᵢ, a, and t?',opts:['v<sub>f</sub> = vᵢ + at','d = vᵢt + ½at²','v<sub>f</sub>² = vᵢ² + 2ad','a = F/m'],ans:0,cat:'eqn'},
+  {q:'Which equation does NOT include time?',opts:['v<sub>f</sub> = vᵢ + at','d = vᵢt + ½at²','v<sub>f</sub>² = vᵢ² + 2ad','a = Δv/t'],ans:2,cat:'eqn'},
+  {q:'Equations of motion should be used when acceleration is…',opts:['Constant','Always zero','Unknown only','Changing randomly'],ans:0,cat:'concept'},
+];
+
+const catColors={concept:'blue',signs:'red',calc:'green',graph:'teal',eqn:'purple'};
+let quizAnswers={};
+
+function buildQuiz(){
+  quizAnswers={};
+  const container=document.getElementById('quiz-container');
+  container.innerHTML=quizData.map((q,i)=>`
+    <div class="quiz-q" id="qq-${i}">
+      <div style="margin-bottom:6px">
+        <span style="font-weight:900;color:#555">${i+1}.</span>
+        <span class="tag ${catColors[q.cat]||'blue'}" style="font-size:11px;padding:2px 8px">${q.cat}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div>
+        ${q.opts.map((o,j)=>`<button class="quiz-opt" id="qo-${i}-${j}" onclick="selectAnswer(${i},${j})">${o}</button>`).join('')}
+      </div>
+      <div id="qfb-${i}" class="q-feedback" style="display:none"></div>
+    </div>
+  `).join('');
+  document.getElementById('quizResult').innerHTML='';
+  document.getElementById('quiz-btn-row').style.display='flex';
+}
+
+function selectAnswer(q,opt){
+  if(quizAnswers[q]!==undefined) return;
+  quizAnswers[q]=opt;
+  document.querySelectorAll(`[id^="qo-${q}-"]`).forEach((b,j)=>{
+    b.style.background=j===opt?'#eaf5ff':'white';
+    b.style.borderColor=j===opt?'var(--blue)':'#e5eefc';
+  });
+}
+
+function gradeQuiz(){
+  let score=0;
+  quizData.forEach((q,i)=>{
+    const btns=document.querySelectorAll(`[id^="qo-${i}-"]`);
+    btns.forEach(b=>b.disabled=true);
+    const fb=document.getElementById(`qfb-${i}`);
+    document.getElementById(`qo-${i}-${q.ans}`).classList.add('correct');
+    if(quizAnswers[i]===q.ans){
+      score++;
+      fb.className='q-feedback ok';fb.textContent='✅ Correct!';fb.style.display='block';
+    } else {
+      if(quizAnswers[i]!==undefined) document.getElementById(`qo-${i}-${quizAnswers[i]}`).classList.add('wrong');
+      fb.className='q-feedback bad';
+      fb.textContent='❌ Correct answer: '+q.opts[q.ans];
+      fb.style.display='block';
+    }
+  });
+  const pct=Math.round(score/quizData.length*100);
+  const name=document.getElementById('studentName').value||'Student';
+  const level=pct>=90?'Expert Level — Outstanding':pct>=75?'Strong Understanding':pct>=60?'Good Start — Keep Practising':'Review the material and try again';
+  document.getElementById('quiz-btn-row').style.display='none';
+  document.getElementById('quizResult').innerHTML=`
+    <div class="score-box">
+      <div style="font-size:17px;font-weight:900">Acceleration Explorer — Quiz Result</div>
+      <div class="score-big">${score}/${quizData.length}</div>
+      <div style="font-size:17px;font-weight:700">${pct}%</div>
+      <div style="margin:10px 0;font-weight:900;font-size:16px">${name}</div>
+      <div style="font-size:16px;font-weight:700">Skill Level: <strong>${level}</strong></div>
+      <div style="margin-top:10px;font-size:13px;color:#555">📸 Take a screenshot of this box for your teacher.</div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap" class="no-print">
+      <button class="btn orange" onclick="resetQuiz()">🔄 Try Again</button>
+    </div>`;
+}
+
+function resetQuiz(){buildQuiz();}
+
+// ===================================================
+// INIT
+// ===================================================
+function updateAll(){
+  updateConcept();updateDirection();updateCalc();
+  chooseEquation();updateSolver();updateGraph();updateSafety();
+}
+function resetAll(){location.reload();}
+initChallenge();
+buildQuiz();
+updateAll();
+window.addEventListener('resize',updateAll);
+
+CanvasRenderingContext2D.prototype.roundRect=CanvasRenderingContext2D.prototype.roundRect||function(x,y,w,h,r){
+  this.beginPath();this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);
+  this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);
+  this.closePath();return this;
+};
+</script>
+</div><!-- /app-wrapper -->
+</body>
+</html>
